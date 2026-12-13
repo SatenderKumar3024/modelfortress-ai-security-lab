@@ -40,6 +40,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: write
@@ -51,12 +52,15 @@ jobs:
       - name: Deploy verified recorded preview
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
+          error_count: 10
       - name: Verify published commit
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for attempt in {1..12}; do
-            if curl -fsS -H 'Cache-Control: no-cache' "${PAGE_URL%/}/release.json?commit=$GITHUB_SHA" -o /tmp/release.json && python -c 'import json,os; r=json.load(open("/tmp/release.json")); assert r["commit"]==os.environ["GITHUB_SHA"] and r["mode"]=="recorded"; print(r)'; then
+          for attempt in {1..24}; do
+            if curl --connect-timeout 10 --max-time 20 -fsS -H 'Cache-Control: no-cache' "${PAGE_URL%/}/release.json?commit=$GITHUB_SHA" -o /tmp/release.json && python -c 'import json,os; r=json.load(open("/tmp/release.json")); assert r["commit"]==os.environ["GITHUB_SHA"] and r["mode"]=="recorded"; print(r)'; then
               exit 0
             fi
             sleep 5
