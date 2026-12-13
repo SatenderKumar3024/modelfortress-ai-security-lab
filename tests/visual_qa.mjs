@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
+import {get} from 'node:http';
+function readHttp(url){return new Promise((resolve,reject)=>{const r=get(url,{agent:false},res=>{const chunks=[];res.on('data',c=>chunks.push(c));res.on('error',reject);res.on('end',()=>resolve({status:res.statusCode,body:Buffer.concat(chunks).toString('utf8')}));});r.setTimeout(2000,()=>r.destroy(new Error('HTTP timeout')));r.on('error',reject);});}
 import {chromium} from 'playwright';
 
 const python=process.env.PYTHON || 'python';
@@ -12,7 +14,7 @@ const start=(args)=>{
 };
 async function ready(url){
   for(let i=0;i<80;i++){
-    try { if((await fetch(url,{signal:AbortSignal.timeout(2000)})).ok)return; } catch {}
+    try { if((await readHttp(url)).status===200)return; } catch {}
     await new Promise(r=>setTimeout(r,250));
   }
   throw Error('Server unavailable: '+url);
@@ -30,7 +32,9 @@ try {
     page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(base);
     await page.waitForFunction(()=>document.querySelectorAll('#kpis .kpi').length===4);
-    const report=await (await fetch(base+'report.json')).json();
+    const response=await readHttp(base+'report.json');
+    assert.equal(response.status,200);
+    const report=JSON.parse(response.body);
     assert.equal(await page.locator('#active').textContent(),report.active);
     assert.match(await page.locator('#modeNotice').textContent(),mode==='local'?/Local laboratory/:/Recorded GitHub Pages preview/);
     await page.locator('#matrixScenario').selectOption('corruption');
