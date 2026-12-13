@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/workflows/ci.yml)
 
-[Public recorded dashboard](https://satenderkumar3024.github.io/modelfortress-ai-security-lab/) (available when Pages deployment succeeds) · [Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Threat model](docs/threat-model.md) · [Benchmark](docs/benchmark.md) · [Measured results](docs/measured-report.json) · [Dashboard source](site/index.html)
+[Public recorded dashboard](https://satenderkumar3024.github.io/modelfortress-ai-security-lab/) · [Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Threat model](docs/threat-model.md) · [Benchmark](docs/benchmark.md) · [Measured results](docs/measured-report.json) · [Dashboard source](site/index.html)
 
 ## Run
 
@@ -26,7 +26,7 @@ Open **http://127.0.0.1:8763**. The UI reads the actual generated report and cal
 
 ## Public dashboard and visual QA
 
-The Pages workflow builds a fresh measured report and publishes only static HTML, report data and release identity. The public dashboard replays recorded signature-check outcomes, inference and rollback; it does not run a public Python backend. Local execution provides actual live verification. Browser regression tests cover both modes and capture desktop/mobile screenshots before deployment. See the [Pages workflow](.github/workflows/pages.yml) and [visual QA source](tests/visual_qa.mjs).
+The visual QA workflow builds a fresh measured report, tests it in Chromium, and uploads the `public-dashboard` artifact containing only `index.html`, `report.json`, `release.json`, and `.nojekyll`. GitHub Pages serves the isolated [`dashboard-public` branch](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/tree/dashboard-public) at its root. The CI public check compares the served release identity with that branch. To promote a new tested release, download the successful workflow's `public-dashboard` artifact and commit its four files to `dashboard-public` using an authorized GitHub account; main-branch code pushes do not automatically promote the static site. Confirm the public [`release.json`](https://satenderkumar3024.github.io/modelfortress-ai-security-lab/release.json) matches the selected artifact before sharing. This separation preserves the last verified public release if a new build fails. The public dashboard replays recorded signature-check outcomes, inference and rollback; it does not run a public Python backend. Local execution provides actual live verification. Browser regression tests cover both modes and capture desktop/mobile screenshots before deployment. See the [Pages workflow](.github/workflows/pages.yml) and [visual QA source](tests/visual_qa.mjs).
 
 ## Demonstration sequence
 
