@@ -1,4 +1,4 @@
-name: ModelFortress visual QA and Pages
+name: ModelFortress visual QA and dashboard verification
 on:
   push:
     branches: [main]
@@ -11,9 +11,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      pages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,40 +34,39 @@ jobs:
           name: visual-evidence
           path: visual-results/
           if-no-files-found: ignore
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
       - name: Validate public artifact boundary
         run: |
           python -c 'from pathlib import Path; p=Path("public-preview"); assert {f.name for f in p.iterdir()} == {"index.html","report.json","release.json",".nojekyll"}; assert all(f.is_file() and not f.is_symlink() for f in p.iterdir())'
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          path: public-preview
-  deploy:
-    needs: build
+          name: public-dashboard
+          path: public-preview/
+          include-hidden-files: true
+          if-no-files-found: error
+  verify-public:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 5
     steps:
-      - name: Deploy verified recorded preview
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
         with:
-          timeout: 1200000
-          error_count: 10
-      - name: Verify published commit
+          ref: dashboard-public
+          persist-credentials: false
+      - name: Verify currently promoted public release
         env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGE_URL: https://satenderkumar3024.github.io/modelfortress-ai-security-lab
         run: |
-          for attempt in {1..18}; do
-            if curl --connect-timeout 10 --max-time 20 -fsS "${PAGE_URL%/}/" -o /tmp/index.html && grep -q 'ModelFortress' /tmp/index.html && curl --connect-timeout 10 --max-time 20 -fsS -H 'Cache-Control: no-cache' "${PAGE_URL%/}/release.json?commit=$GITHUB_SHA" -o /tmp/release.json && python -c 'import json,os; r=json.load(open("/tmp/release.json")); assert r["commit"]==os.environ["GITHUB_SHA"] and r["mode"]=="recorded"; print(r)'; then
-              exit 0
-            fi
-            sleep 5
-          done
-          exit 1
+          curl -fsS --retry 3 --retry-all-errors --connect-timeout 10 --max-time 30 "$PAGE_URL/" -o /tmp/public-index.html
+          curl -fsS --retry 3 --retry-all-errors --connect-timeout 10 --max-time 30 -H 'Cache-Control: no-cache' "$PAGE_URL/release.json" -o /tmp/public-release.json
+          curl -fsS --retry 3 --retry-all-errors --connect-timeout 10 --max-time 30 "$PAGE_URL/report.json" -o /tmp/public-report.json
+          python - <<'PY'
+          import json,pathlib
+          expected=json.loads(pathlib.Path("release.json").read_text())
+          published=json.loads(pathlib.Path("/tmp/public-release.json").read_text())
+          report=json.loads(pathlib.Path("/tmp/public-report.json").read_text())
+          assert expected==published
+          assert published["mode"]=="recorded"
+          assert report["preview"]["commit"]==published["commit"]
+          assert "<title>ModelFortress" in pathlib.Path("/tmp/public-index.html").read_text()
+          assert all(not report["preview"]["tests"][s]["allowed"] for s in ("tamper","wrong_signer","evidence"))
+          print("Verified published release:",published)
+          PY
