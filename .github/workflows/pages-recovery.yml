@@ -1,0 +1,51 @@
+name: Recover tested public dashboard
+on:
+  push:
+    branches: [pages-recovery]
+    paths: ['.github/workflows/pages-recovery.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: '49157433322'
+          github-token: ${{ github.token }}
+          path: /tmp/pages-package
+      - name: Validate and extract exact tested artifact
+        run: |
+          python - <<'PY'
+          import tarfile,json,pathlib
+          root=pathlib.Path('/tmp/public-site');root.mkdir()
+          with tarfile.open('/tmp/pages-package/artifact.tar') as t:
+              wanted={'index.html','report.json','release.json','.nojekyll'}
+              seen=set()
+              for m in t.getmembers():
+                  if m.name=='.' and m.isdir():continue
+                  name=m.name.removeprefix('./')
+                  assert name in wanted and name not in seen and m.isfile(),m.name
+                  (root/name).write_bytes(t.extractfile(m).read());seen.add(name)
+              assert seen==wanted
+          r=json.loads((root/'release.json').read_text())
+          p=json.loads((root/'report.json').read_text())
+          assert r['commit']==p['preview']['commit'] and r['mode']=='recorded'
+          assert len(r['commit'])==40
+          assert all(not p['preview']['tests'][s]['allowed'] for s in ('tamper','wrong_signer','evidence'))
+          print('Validated source identity',r)
+          PY
+      - name: Publish isolated static branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan dashboard-public
+          git rm -rf .
+          cp /tmp/public-site/{index.html,report.json,release.json,.nojekyll} .
+          git add index.html report.json release.json .nojekyll
+          git commit -m "Recover verified ModelFortress public dashboard from successful browser QA"
+          git push origin HEAD:dashboard-public
