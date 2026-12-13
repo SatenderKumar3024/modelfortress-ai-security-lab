@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/workflows/ci.yml)
 
-[Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Threat model](docs/threat-model.md) · [Benchmark](docs/benchmark.md) · [Measured results](docs/measured-report.json) · [Dashboard source](site/index.html)
+[Public recorded dashboard](https://satenderkumar3024.github.io/modelfortress-ai-security-lab/) (available when Pages deployment succeeds) · [Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Threat model](docs/threat-model.md) · [Benchmark](docs/benchmark.md) · [Measured results](docs/measured-report.json) · [Dashboard source](site/index.html)
 
 ## Run
 
@@ -23,6 +23,10 @@ python fortress.py serve
 ~~~
 
 Open **http://127.0.0.1:8763**. The UI reads the actual generated report and calls the local cryptographic verification, inference and rollback endpoints. No public network binding. To regenerate artifacts, run `python fortress.py build`; every build generates new ephemeral keys, so trust anchors must be retained with that build. The `build/private/anchors.json` file contains public verification keys, not private signing keys, and is not served over HTTP. Protect the directory against modification. Do not upload private signing keys or treat the local file as an independently administered trust service.
+
+## Public dashboard and visual QA
+
+The Pages workflow builds a fresh measured report and publishes only static HTML, report data and release identity. The public dashboard replays recorded signature-check outcomes, inference and rollback; it does not run a public Python backend. Local execution provides actual live verification. Browser regression tests cover both modes and capture desktop/mobile screenshots before deployment. See the [Pages workflow](.github/workflows/pages.yml) and [visual QA source](tests/visual_qa.mjs).
 
 ## Demonstration sequence
 
