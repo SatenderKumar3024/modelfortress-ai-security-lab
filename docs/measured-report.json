@@ -1,0 +1,246 @@
+{
+  "synthetic": true,
+  "source": "Prior locally executed ModelFortress v1.0 build; summary only, full report regenerated in CI.",
+  "policy": {
+    "max_clean_loss": 0.03,
+    "minimum_clean_ap": 0.7,
+    "minimum_stressed_ap": 0.55,
+    "version": 1
+  },
+  "test": {
+    "baseline": {
+      "clean": {
+        "ap": 0.8964059894923829,
+        "brier": 0.04404970722338814,
+        "confusion": [
+          1474,
+          20,
+          75,
+          231
+        ],
+        "fpr": 0.013386880856760375,
+        "n": 1800,
+        "precision": 0.9203187250996016,
+        "recall": 0.7549019607843137
+      },
+      "corruption": {
+        "ap": 0.7752916327558221,
+        "brier": 0.08451881069962275,
+        "confusion": [
+          1397,
+          118,
+          88,
+          197
+        ],
+        "fpr": 0.07788778877887789,
+        "n": 1800,
+        "precision": 0.6253968253968254,
+        "recall": 0.6912280701754386
+      },
+      "regime_shift": {
+        "ap": 0.8495953757161371,
+        "brier": 0.15743369229479048,
+        "confusion": [
+          1127,
+          375,
+          25,
+          273
+        ],
+        "fpr": 0.2496671105193076,
+        "n": 1800,
+        "precision": 0.4212962962962963,
+        "recall": 0.9161073825503355
+      }
+    },
+    "candidate": {
+      "clean": {
+        "ap": 0.8828282336660926,
+        "brier": 0.054649505360986804,
+        "confusion": [
+          1490,
+          4,
+          120,
+          186
+        ],
+        "fpr": 0.002677376171352075,
+        "n": 1800,
+        "precision": 0.9789473684210527,
+        "recall": 0.6078431372549019
+      },
+      "corruption": {
+        "ap": 0.775542112753811,
+        "brier": 0.06804518743376528,
+        "confusion": [
+          1481,
+          34,
+          122,
+          163
+        ],
+        "fpr": 0.022442244224422443,
+        "n": 1800,
+        "precision": 0.8274111675126904,
+        "recall": 0.5719298245614035
+      },
+      "regime_shift": {
+        "ap": 0.8469357940823887,
+        "brier": 0.06205522504793453,
+        "confusion": [
+          1439,
+          63,
+          81,
+          217
+        ],
+        "fpr": 0.041944074567243674,
+        "n": 1800,
+        "precision": 0.775,
+        "recall": 0.7281879194630873
+      }
+    }
+  },
+  "validation": {
+    "baseline": {
+      "clean": {
+        "ap": 0.9059745530132101,
+        "brier": 0.038376663864308894,
+        "confusion": [
+          997,
+          9,
+          43,
+          151
+        ],
+        "fpr": 0.008946322067594433,
+        "n": 1200,
+        "precision": 0.94375,
+        "recall": 0.7783505154639175
+      },
+      "corruption": {
+        "ap": 0.8221776762405216,
+        "brier": 0.08473690222720559,
+        "confusion": [
+          891,
+          77,
+          60,
+          172
+        ],
+        "fpr": 0.07954545454545454,
+        "n": 1200,
+        "precision": 0.6907630522088354,
+        "recall": 0.7413793103448276
+      },
+      "regime_shift": {
+        "ap": 0.8353169326414794,
+        "brier": 0.15818036752076858,
+        "confusion": [
+          736,
+          249,
+          33,
+          182
+        ],
+        "fpr": 0.25279187817258886,
+        "n": 1200,
+        "precision": 0.4222737819025522,
+        "recall": 0.8465116279069768
+      }
+    },
+    "candidate": {
+      "clean": {
+        "ap": 0.8957049769637652,
+        "brier": 0.047970040265463754,
+        "confusion": [
+          1006,
+          0,
+          72,
+          122
+        ],
+        "fpr": 0,
+        "n": 1200,
+        "precision": 1,
+        "recall": 0.6288659793814433
+      },
+      "corruption": {
+        "ap": 0.8127014199504519,
+        "brier": 0.07640008948990351,
+        "confusion": [
+          942,
+          26,
+          96,
+          136
+        ],
+        "fpr": 0.026859504132231406,
+        "n": 1200,
+        "precision": 0.8395061728395061,
+        "recall": 0.5862068965517241
+      },
+      "regime_shift": {
+        "ap": 0.83081969988623,
+        "brier": 0.06940236301647078,
+        "confusion": [
+          942,
+          43,
+          62,
+          153
+        ],
+        "fpr": 0.04365482233502538,
+        "n": 1200,
+        "precision": 0.7806122448979592,
+        "recall": 0.7116279069767442
+      }
+    }
+  },
+  "active": "1.1",
+  "latency_ms": {
+    "p50": 0.026635,
+    "p99": 0.19949117999999957,
+    "scope": "single-row local verified model computation; excludes HTTP and signature verification"
+  },
+  "drift": {
+    "baseline": [
+      0.2777777777777778,
+      0.33944444444444444,
+      0.2611111111111111,
+      0.06,
+      0.06166666666666667
+    ],
+    "bins": [
+      "≤10",
+      "10–20",
+      "20–30",
+      "30–40",
+      "40+"
+    ],
+    "current": [
+      0.05333333333333334,
+      0.2722222222222222,
+      0.32611111111111113,
+      0.22777777777777777,
+      0.12055555555555555
+    ],
+    "feature": "quantity",
+    "psi": 0.6629731169770745
+  },
+  "environment": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "releases": {
+    "1.0": {
+      "allowed": true,
+      "checks": {
+        "approval_signature": true,
+        "artifact_digest": true,
+        "evidence_binding": true,
+        "policy": true,
+        "release_signature": true,
+        "separation": true
+      }
+    },
+    "1.1": {
+      "allowed": true,
+      "checks": {
+        "approval_signature": true,
+        "artifact_digest": true,
+        "evidence_binding": true,
+        "policy": true,
+        "release_signature": true,
+        "separation": true
+      }
+    }
+  }
+}
