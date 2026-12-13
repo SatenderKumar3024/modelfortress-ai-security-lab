@@ -11,6 +11,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,13 +37,18 @@ jobs:
           name: visual-evidence
           path: visual-results/
           if-no-files-found: ignore
-      - uses: actions/upload-pages-artifact@v3
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Validate public artifact boundary
+        run: |
+          python -c 'from pathlib import Path; p=Path("public-preview"); assert {f.name for f in p.iterdir()} == {"index.html","report.json","release.json",".nojekyll"}; assert all(f.is_file() and not f.is_symlink() for f in p.iterdir())'
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: public-preview
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     permissions:
       contents: read
       pages: write
@@ -59,8 +67,8 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for attempt in {1..24}; do
-            if curl --connect-timeout 10 --max-time 20 -fsS -H 'Cache-Control: no-cache' "${PAGE_URL%/}/release.json?commit=$GITHUB_SHA" -o /tmp/release.json && python -c 'import json,os; r=json.load(open("/tmp/release.json")); assert r["commit"]==os.environ["GITHUB_SHA"] and r["mode"]=="recorded"; print(r)'; then
+          for attempt in {1..18}; do
+            if curl --connect-timeout 10 --max-time 20 -fsS "${PAGE_URL%/}/" -o /tmp/index.html && grep -q 'ModelFortress' /tmp/index.html && curl --connect-timeout 10 --max-time 20 -fsS -H 'Cache-Control: no-cache' "${PAGE_URL%/}/release.json?commit=$GITHUB_SHA" -o /tmp/release.json && python -c 'import json,os; r=json.load(open("/tmp/release.json")); assert r["commit"]==os.environ["GITHUB_SHA"] and r["mode"]=="recorded"; print(r)'; then
               exit 0
             fi
             sleep 5
