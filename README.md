@@ -84,3 +84,13 @@ Run `python research.py` for a fresh, independently seeded comparison of the ori
 Configuration: `python fortress.py build --out PATH`, `python fortress.py serve --out PATH --port 8763`. Keep the public keys in the matching build's `private/anchors.json` and do not expose the loopback server. Public release identity: [release.json](https://satenderkumar3024.github.io/modelfortress-ai-security-lab/release.json). Current screenshots: [visual QA workflow](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/workflows/pages.yml).
 
 Roadmap: investigate robustness at comparable operating points, separate trust administration, and add provenance-pinned upstream model integration.
+
+### Fresh robustness research results (run 49232268901)
+
+| Model | Clean AP | Corruption AP | Regime-shift AP |
+|---|---:|---:|---:|
+| Baseline | 0.914018 | 0.793385 | 0.875660 |
+| Original augmented candidate | 0.905532 | 0.786222 | 0.861201 |
+| Additional stress mixture | 0.905682 | 0.788692 | 0.859062 |
+
+Both augmentation variants regress in AP on all three fresh held-out scenarios; neither meets the material-improvement objective. Thresholds were selected on separate validation data at a common pooled 2% FPR budget, not matched exactly on test. The current public signed-release demonstration remains unchanged. [Research artifact and CI](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/runs/49232268901).
