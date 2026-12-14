@@ -76,3 +76,11 @@ Average precision, not trapezoidal PR-AUC. The candidate reduces false positives
 [NIST adversarial ML taxonomy](https://doi.org/10.6028/NIST.AI.100-2e2025) · [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) · [Sigstore](https://docs.sigstore.dev/) · [scikit-learn](https://scikit-learn.org/stable/) · [cryptography Ed25519](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/). These are engineering references, not certification.
 
 **Author: Satender Kumar** · Cybersecurity × AI × Quantitative Trading
+
+## Final audit research follow-up
+
+Run `python research.py` for a fresh, independently seeded comparison of the original two models and a predeclared additional stress augmentation mix. Each threshold is selected only on validation under a 2% pooled FPR budget; actual per-scenario held-out FPR and recall are reported. The original +0.05 stress AP criterion and clean-loss limit remain unchanged, and the existing signed release is not modified or promoted by research results. An unmet target is retained as a negative result. CI includes the new report in its model-evaluation artifact.
+
+Configuration: `python fortress.py build --out PATH`, `python fortress.py serve --out PATH --port 8763`. Keep the public keys in the matching build's `private/anchors.json` and do not expose the loopback server. Public release identity: [release.json](https://satenderkumar3024.github.io/modelfortress-ai-security-lab/release.json). Current screenshots: [visual QA workflow](https://github.com/SatenderKumar3024/modelfortress-ai-security-lab/actions/workflows/pages.yml).
+
+Roadmap: investigate robustness at comparable operating points, separate trust administration, and add provenance-pinned upstream model integration.
