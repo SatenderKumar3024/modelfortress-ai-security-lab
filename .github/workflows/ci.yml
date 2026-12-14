@@ -24,7 +24,10 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m tests.smoke_http
       - run: python fortress.py build
+      - run: python research.py > build/research-report.json
       - uses: actions/upload-artifact@v4
         with:
           name: model-evaluation-${{ matrix.python }}
-          path: build/report.json
+          path: |
+            build/report.json
+            build/research-report.json
